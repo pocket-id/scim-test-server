@@ -1,53 +1,103 @@
 > [!NOTE]
 > This is a fork of [python-scim/scim2-server](https://github.com/python-scim/scim2-server) with some additional tweaks for the e2e testing of the [Pocket ID](https://github.com/pocket-id/pocket-id) SCIM implementation.
 
+<img alt="python-scim logo" src="https://raw.githubusercontent.com/python-scim/.github/refs/heads/main/python-scim.svg" height="72" align="right">
+
 # scim2-server
 
-This is an example WSGI-SCIM server using [scim2-models](https://github.com/python-scim/scim2-models).
-It utilizes [werkzeug](https://werkzeug.palletsprojects.com/) and [scim2-filter-parser](https://github.com/15five/scim2-filter-parser) and keeps all resources in-memory,
-they are lost once the process exits.
+A Python library that serves the SCIM protocol over any storage, built upon
+[scim2-models](https://scim2-models.readthedocs.io), following the
+[RFC7643](https://datatracker.ietf.org/doc/html/rfc7643.html) and
+[RFC7644](https://datatracker.ietf.org/doc/html/rfc7644.html) specifications.
+It validates the requests, applies them to the resources and builds the responses.
+The application only reads and writes the resources.
+
+It comes with an in-memory storage, WSGI and ASGI applications with no dependency, and a
+`scim2-server` command that serves a test server.
+
+## Who is it for?
+
+scim2-server is for projects that need to:
+
+- serve a standalone SCIM server;
+- add SCIM to an existing application, with SCIM models that describe its data;
+- test a SCIM client against a working server, from the `scim2-server` command, a container, or
+  the [pytest-scim2-server](https://github.com/pytest-dev/pytest-scim2-server) fixture.
+
+## What's SCIM anyway?
+
+SCIM stands for System for Cross-domain Identity Management, and it is a provisioning protocol.
+Provisioning is the action of managing a set of resources across different services, usually users and groups.
+SCIM is often used between Identity Providers and applications in completion of standards like OAuth2 and OpenID Connect.
+It allows users and groups creations, modifications and deletions to be synchronized between applications.
 
 ## Features
 
-- [x] Discovery endpoints (`/v2/ServiceProviderConfig`, `/v2/ResourceTypes`, `/v2/Schemas`)
-- [x] Create/Read/Update/Delete resources (`POST`, `GET`, `PUT`, `DELETE`)
-- [x] Searching & Filtering
-- [x] Support for ETags
-- [x] Unique Constraints
-- [x] HTTP PATCH (Add/Remove/Replace)
-- [x] Sorting
+- **Resources**: creation, read, replacement, PATCH and deletion
+- **Search**: filters, sorting, paging and attribute selection, on a resource type or at the root
+- **Bulk requests**: with `bulkId` references and `failOnErrors`
+- **ETags**: conditional requests and protection against concurrent writes
+- **Discovery**: `ServiceProviderConfig`, `ResourceTypes` and `Schemas`
+- **Storages**: an interface to implement, an in-memory storage, and a test suite that checks a storage
+- **Sync & Async**: a synchronous and an asynchronous handler, over the same rules
+- **Multi-tenancy**: one set of resources per URL prefix
 
-The only optional feature currently missing is support for Bulk operations ([RFC 7644, Section 3.7](https://datatracker.ietf.org/doc/html/rfc7644#section-3.7)).
+## Installation
+
+```shell
+pip install scim2-server
+```
 
 ## Usage
 
+Serve a test server from the command line:
+
 ```shell
-$ scim2-server [-h] [--schema SCHEMA] [--resource-type RESOURCE_TYPE] [--bearer-token BEARER_TOKEN] [--hostname HOSTNAME] [--port PORT] [--reverse-proxy] [--dump-resources DUMP_RESOURCES]
+scim2-server --port 8080
 ```
 
-- `-h`/`--help`: Show help message
-- `--reverse-proxy`: Allow using the provider behind a Reverse Proxy (required for URL rewriting).
-- `--schema`: Register schemas from specified JSON file. If not provided, loads the default schemas from RFC 7643.
-- `--resource-type`: Register resource types from specified JSON file. If not provided, loads the default resource types from RFC 7643.
-- `--bearer-token`: Registers a bearer token that can be used for accessing the service. If no tokens are provided, anonymous access without authentication is allowed.
-- `--hostname`: The hostname to listen on. Defaults to `127.0.0.1`.
-- `--port`: The port to listen on. Defaults to `8080`.
-- `--dump-resources`: Dump a JSON document containing all resources when the provider exits normally.
+Or build the WSGI application in Python:
 
-## Notes
+```python
+from scim2_server.applications.wsgi import WSGIApplication
+from scim2_server.memory import InMemoryStorage
+from scim2_server.utils import load_default_provider
 
-This provider can be used as a starting point if you want to implement a SCIM provider. You should probably change the following things, if you want to use it in production:
+app = WSGIApplication(InMemoryStorage(), load_default_provider())
+```
 
-- Use a proper production WSGI server instead of the one provided by Werkzeug
-- Implement your own Backend as a subclass of `scim2_server.backend.Backend`
-- Implement proper authorization with OAuth instead of public access or static bearer tokens
-- Support the `/Me` endpoint, if it applies in your use case
-- Add support for using either a static URL prefix or improve the support for usage behind a reverse proxy
+A container image is published on the GitHub container registry for each release:
 
-The provider in its current state has been tested successfully against a live
+```shell
+docker run --publish 8080:8080 ghcr.io/python-scim/scim2-server --bearer-token secret
+```
+
+The server has been tested against a live
 [Microsoft Entra](https://learn.microsoft.com/en-us/entra/identity/app-provisioning/scim-validator-tutorial)
-system as well as a live
+system and a live
 [Okta](https://developer.okta.com/docs/guides/scim-provisioning-integration-test/main/) system.
+
+## Documentation
+
+- [Overview](https://scim2-server.readthedocs.io/en/latest/overview.html) introduces the parts of
+  a SCIM server, from the description of the service to the test server.
+- [How-to guides](https://scim2-server.readthedocs.io/en/latest/how-to/index.html) cover focused
+  tasks, such as writing a storage or integrating a web framework.
+- [Explanation](https://scim2-server.readthedocs.io/en/latest/explanation/index.html) covers the
+  layers of the server, the writes of resources and the bulk requests.
+- [Reference](https://scim2-server.readthedocs.io/en/latest/reference.html) lists the public API
+  and the options of the `scim2-server` command.
+
+## Contributing
+
+The [contribution page](https://scim2-server.readthedocs.io/en/latest/contributing.html)
+describes how to run the tests, the style checks and the documentation build.
+
+scim2-server belongs in a collection of SCIM tools developed by [Yaal Coop](https://yaal.coop),
+with [scim2-models](https://github.com/python-scim/scim2-models),
+[scim2-client](https://github.com/python-scim/scim2-client),
+[scim2-tester](https://github.com/python-scim/scim2-tester) and
+[scim2-cli](https://github.com/python-scim/scim2-cli).
 
 ## Origins
 

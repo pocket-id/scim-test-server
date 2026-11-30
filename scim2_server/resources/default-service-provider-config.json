@@ -1,0 +1,26 @@
+{
+    "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:ServiceProviderConfig"
+    ],
+    "patch": {
+        "supported": true
+    },
+    "bulk": {
+        "supported": true,
+        "maxOperations": 1000,
+        "maxPayloadSize": 1048576
+    },
+    "filter": {
+        "supported": true,
+        "maxResults": 1000
+    },
+    "changePassword": {
+        "supported": true
+    },
+    "sort": {
+        "supported": true
+    },
+    "etag": {
+        "supported": true
+    }
+}

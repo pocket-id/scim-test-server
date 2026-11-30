@@ -90,8 +90,7 @@
                     }
                 ],
                 "mutability": "readWrite",
-                "returned": "default",
-                "uniqueness": "none"
+                "returned": "default"
             },
             {
                 "name": "displayName",
@@ -122,7 +121,7 @@
                 "multiValued": false,
                 "description": "A fully qualified URL pointing to a page representing the User's online profile.",
                 "required": false,
-                "caseExact": false,
+                "caseExact": true,
                 "mutability": "readWrite",
                 "returned": "default",
                 "uniqueness": "none"
@@ -197,7 +196,7 @@
                 "multiValued": false,
                 "description": "The User's cleartext password.  This attribute is intended to be used as a means to specify an initial password when creating a new User or to reset an existing User's password.",
                 "required": false,
-                "caseExact": false,
+                "caseExact": true,
                 "mutability": "writeOnly",
                 "returned": "never",
                 "uniqueness": "none"
@@ -254,8 +253,7 @@
                     }
                 ],
                 "mutability": "readWrite",
-                "returned": "default",
-                "uniqueness": "none"
+                "returned": "default"
             },
             {
                 "name": "phoneNumbers",
@@ -395,7 +393,7 @@
                         "multiValued": false,
                         "description": "URL of a photo of the User.",
                         "required": false,
-                        "caseExact": false,
+                        "caseExact": true,
                         "mutability": "readWrite",
                         "returned": "default",
                         "uniqueness": "none"
@@ -520,11 +518,19 @@
                         "mutability": "readWrite",
                         "returned": "default",
                         "uniqueness": "none"
+                    },
+                    {
+                        "name": "primary",
+                        "type": "boolean",
+                        "multiValued": false,
+                        "description": "A Boolean value indicating the 'primary' or preferred attribute value for this attribute.  The primary attribute value 'true' MUST appear no more than once.",
+                        "required": false,
+                        "mutability": "readWrite",
+                        "returned": "default"
                     }
                 ],
                 "mutability": "readWrite",
-                "returned": "default",
-                "uniqueness": "none"
+                "returned": "default"
             },
             {
                 "name": "groups",
@@ -539,7 +545,7 @@
                         "multiValued": false,
                         "description": "The identifier of the User's group.",
                         "required": false,
-                        "caseExact": false,
+                        "caseExact": true,
                         "mutability": "readOnly",
                         "returned": "default",
                         "uniqueness": "none"
@@ -547,11 +553,11 @@
                     {
                         "name": "$ref",
                         "type": "reference",
-                        "referenceTypes": ["User", "Group"],
+                        "referenceTypes": ["Group"],
                         "multiValued": false,
                         "description": "The URI of the corresponding 'Group' resource to which the user belongs.",
                         "required": false,
-                        "caseExact": false,
+                        "caseExact": true,
                         "mutability": "readOnly",
                         "returned": "default",
                         "uniqueness": "none"
@@ -672,7 +678,6 @@
                         "description": "A label indicating the attribute's function.",
                         "required": false,
                         "caseExact": false,
-                        "canonicalValues": [],
                         "mutability": "readWrite",
                         "returned": "default",
                         "uniqueness": "none"
@@ -727,7 +732,6 @@
                         "description": "A label indicating the attribute's function.",
                         "required": false,
                         "caseExact": false,
-                        "canonicalValues": [],
                         "mutability": "readWrite",
                         "returned": "default",
                         "uniqueness": "none"
@@ -745,11 +749,7 @@
                 "mutability": "readWrite",
                 "returned": "default"
             }
-        ],
-        "meta": {
-            "resourceType": "Schema",
-            "location": "/v2/Schemas/urn:ietf:params:scim:schemas:core:2.0:User"
-        }
+        ]
     },
     {
         "id": "urn:ietf:params:scim:schemas:core:2.0:Group",
@@ -761,7 +761,7 @@
                 "type": "string",
                 "multiValued": false,
                 "description": "A human-readable name for the Group. REQUIRED.",
-                "required": false,
+                "required": true,
                 "caseExact": false,
                 "mutability": "readWrite",
                 "returned": "default",
@@ -780,7 +780,7 @@
                         "multiValued": false,
                         "description": "Identifier of the member of this Group.",
                         "required": false,
-                        "caseExact": false,
+                        "caseExact": true,
                         "mutability": "immutable",
                         "returned": "default",
                         "uniqueness": "none"
@@ -792,7 +792,7 @@
                         "multiValued": false,
                         "description": "The URI corresponding to a SCIM resource that is a member of this Group.",
                         "required": false,
-                        "caseExact": false,
+                        "caseExact": true,
                         "mutability": "immutable",
                         "returned": "default",
                         "uniqueness": "none"
@@ -816,7 +816,7 @@
                         "description": "A human-readable name for the group member, primarily used for display purposes.",
                         "required": false,
                         "caseExact": false,
-                        "mutability": "readOnly",
+                        "mutability": "readWrite",
                         "returned": "default",
                         "uniqueness": "none"
                     }
@@ -824,11 +824,7 @@
                 "mutability": "readWrite",
                 "returned": "default"
             }
-        ],
-        "meta": {
-            "resourceType": "Schema",
-            "location": "/v2/Schemas/urn:ietf:params:scim:schemas:core:2.0:Group"
-        }
+        ]
     },
     {
         "id": "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User",
@@ -903,7 +899,7 @@
                         "multiValued": false,
                         "description": "The id of the SCIM resource representing the User's manager.  REQUIRED.",
                         "required": false,
-                        "caseExact": false,
+                        "caseExact": true,
                         "mutability": "readWrite",
                         "returned": "default",
                         "uniqueness": "none"
@@ -915,7 +911,7 @@
                         "multiValued": false,
                         "description": "The URI of the SCIM resource representing the User's manager.  REQUIRED.",
                         "required": false,
-                        "caseExact": false,
+                        "caseExact": true,
                         "mutability": "readWrite",
                         "returned": "default",
                         "uniqueness": "none"
@@ -935,10 +931,6 @@
                 "mutability": "readWrite",
                 "returned": "default"
             }
-        ],
-        "meta": {
-            "resourceType": "Schema",
-            "location": "/v2/Schemas/urn:ietf:params:scim:schemas:extension:enterprise:2.0:User"
-        }
+        ]
     }
 ]
